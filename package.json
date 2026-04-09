@@ -1,0 +1,24 @@
+{
+  "name": "ai-content-factory",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build --workspace @ai-content-factory/shared && concurrently -n api,web -c cyan,magenta \"npm run dev --workspace @ai-content-factory/api\" \"npm run dev --workspace @ai-content-factory/web\"",
+    "build": "npm run build --workspace @ai-content-factory/shared && npm run build --workspace @ai-content-factory/api && npm run build --workspace @ai-content-factory/web",
+    "pipeline": "npm run pipeline --workspace @ai-content-factory/api",
+    "lint": "npm run lint --workspace @ai-content-factory/api && npm run lint --workspace @ai-content-factory/web",
+    "seed": "npm run seed --workspace @ai-content-factory/api",
+    "postinstall": "npm run build --workspace @ai-content-factory/shared"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^6.0.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

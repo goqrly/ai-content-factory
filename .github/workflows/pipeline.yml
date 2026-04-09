@@ -1,0 +1,60 @@
+name: AI Content Factory Pipeline
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run pipeline
+        env:
+          NODE_ENV: production
+          APP_PORT: 4000
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api
+          APP_ENCRYPTION_SECRET: ${{ secrets.APP_ENCRYPTION_SECRET }}
+          FFMPEG_PATH: ffmpeg
+          FFPROBE_PATH: ffprobe
+          OPENAI_KEYS: ${{ secrets.OPENAI_KEYS }}
+          GEMINI_KEYS: ${{ secrets.GEMINI_KEYS }}
+          ELEVENLABS_KEYS: ${{ secrets.ELEVENLABS_KEYS }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GOOGLE_DRIVE_CREDENTIALS: ${{ secrets.GOOGLE_DRIVE_CREDENTIALS }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          DEFAULT_ENABLE_YOUTUBE_UPLOAD: ${{ secrets.DEFAULT_ENABLE_YOUTUBE_UPLOAD }}
+          DEFAULT_ENABLE_VIDEO_RENDERING: ${{ secrets.DEFAULT_ENABLE_VIDEO_RENDERING }}
+        run: npm run pipeline
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-content-factory-artifacts
+          path: |
+            data
+            assets/output
